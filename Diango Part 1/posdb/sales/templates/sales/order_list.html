@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>បញ្ជីការបញ្ជាទិញ — POS System</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #ca8a04;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-main); color: var(--text-main); line-height: 1.5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* --- Header --- */
+        .main-header { background: #1e293b; color: white; padding: 0.75rem 0; margin-bottom: 2rem; }
+        .nav-wrapper { display: flex; justify-content: space-between; align-items: center; }
+        .brand { font-weight: 800; font-size: 1.2rem; }
+        .main-nav { display: flex; align-items: center; gap: 20px; }
+        .nav-link { color: #cbd5e1; text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+        .nav-link.active { color: white; border-bottom: 2px solid var(--primary); }
+        .btn-new { background: var(--primary); color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+
+        /* --- Table Styling --- */
+        .table-card { background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: #f8fafc; padding: 16px 20px; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+        td { padding: 16px 20px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:hover { background-color: #f8faff; }
+
+        /* --- Badges --- */
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+        .status-paid { background: #f0fdf4; color: var(--success); }
+        .status-open { background: #fef9c3; color: var(--warning); }
+        .status-cancelled { background: #fef2f2; color: var(--danger); }
+        .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+        .btn-detail { color: var(--primary); text-decoration: none; font-weight: 700; font-size: 0.85rem; transition: 0.2s; }
+        .btn-detail:hover { text-decoration: underline; color: #1d4ed8; }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="container nav-wrapper">
+            <div class="brand">🛒 POS SYSTEM</div>
+            <nav class="main-nav">
+                <a href="{% url 'product_list' %}" class="nav-link">ផលិតផល</a>
+                <a href="{% url 'order_list' %}" class="nav-link active">ការបញ្ជាទិញ</a>
+                <a href="{% url 'create_order' %}" class="btn-new">＋ ផ្ទាំងលក់ថ្មី</a>
+                <div style="border-left: 1px solid #475569; padding-left: 20px; display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 0.85rem; color: #cbd5e1;">👤 {{ request.user.username }}</span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div style="margin-bottom: 2rem;">
+            <h1>បញ្ជីការបញ្ជាទិញលក់</h1>
+            <p style="color: var(--text-muted);">ប្រតិបត្តិការសរុបចំនួន {{ orders|length }} ត្រូវបានកត់ត្រា</p>
+        </div>
+
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>លេខកូដ (#)</th>
+                        <th>អ្នកគិតលុយ</th>
+                        <th>កាលបរិច្ឆេទ</th>
+                        <th>ស្ថានភាព</th>
+                        <th>សរុប</th>
+                        <th style="text-align: right;">សកម្មភាព</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td style="font-weight: 700; color: var(--primary);">ORD-{{ order.pk|stringformat:"05d" }}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 24px; height: 24px; background: #e2e8f0; border-radius: 50%; display: grid; place-items: center; font-size: 0.7rem;">👤</div>
+                                {{ order.cashier.username }}
+                            </div>
+                        </td>
+                        <td style="color: var(--text-muted); font-size: 0.85rem;">
+                            {{ order.created_at|date:"d M Y" }}<br>
+                            <small>{{ order.created_at|date:"H:i" }}</small>
+                        </td>
+                        <td>
+                            <span class="status-badge {% if order.status == 'paid' %}status-paid{% elif order.status == 'open' %}status-open{% else %}status-cancelled{% endif %}">
+                                <span class="dot"></span>
+                                {% if order.status == 'paid' %}បានបង់{% elif order.status == 'open' %}កំពុងលក់{% else %}បោះបង់{% endif %}
+                            </span>
+                        </td>
+                        <td style="font-weight: 800; font-size: 1rem;">${{ order.total|floatformat:2 }}</td>
+                        <td style="text-align: right;">
+                            <a href="{% url 'order_receipt' order.pk %}" class="btn-detail">👁️ មើលលម្អិត</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 60px; color: var(--text-muted);">
+                            មិនទាន់មានប្រតិបត្តិការនៅឡើយទេ
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+</body>
+</html>

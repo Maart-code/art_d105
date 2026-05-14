@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <title>វិក្កយបត្រ #{{ order.pk }}</title>
+    <style>
+        body { background: #f1f5f9; font-family: 'Inter', sans-serif; display: flex; justify-content: center; padding: 40px; }
+        .receipt { background: white; width: 400px; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .header { text-align: center; border-bottom: 2px dashed #e2e8f0; padding-bottom: 20px; margin-bottom: 20px; }
+        .item-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; }
+        .total-box { background: #f8fafc; padding: 15px; border-radius: 12px; margin-top: 20px; }
+        .grand-total { font-size: 1.3rem; font-weight: 800; color: #2563eb; display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+        .actions { margin-top: 25px; display: grid; gap: 10px; }
+        .btn { display: block; text-align: center; padding: 12px; border-radius: 10px; text-decoration: none; font-weight: 700; }
+        .btn-print { background: #1e293b; color: white; }
+        .btn-new { background: #f1f5f9; color: #1e293b; border: 1px solid #e2e8f0; }
+        @media print { .actions { display: none; } body { background: white; padding: 0; } .receipt { box-shadow: none; border: none; width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="receipt">
+        <div class="header">
+            <h1 style="margin:0; font-size: 1.5rem;">POS SYSTEM</h1>
+            <p style="color: #64748b; font-size: 0.85rem;">លេខ: ORD-{{ order.pk|stringformat:"05d" }}</p>
+            <p style="color: #64748b; font-size: 0.85rem;">{{ order.created_at|date:"d M Y H:i" }}</p>
+            <div style="background: #f0fdf4; color: #16a34a; display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; margin-top: 10px;">បានបង់ប្រាក់</div>
+        </div>
+
+        <div class="items">
+            {% for item in order.items.all %}
+            <div class="item-row">
+                <div>
+                    <div style="font-weight: 600;">{{ item.product.name }}</div>
+                    <div style="font-size: 0.75rem; color: #64748b;">{{ item.quantity }} x ${{ item.unit_price }}</div>
+                </div>
+                <div style="font-weight: 700;">${{ item.subtotal|floatformat:2 }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="total-box">
+            <div class="item-row">
+                <span>សរុបដើម (Subtotal)</span>
+                <span>${{ order.total|add:order.total_discount|floatformat:2 }}</span>
+            </div>
+            <div class="item-row" style="color: #dc2626;">
+                <span>បញ្ចុះតម្លៃ (Discount)</span>
+                <span>-${{ order.total_discount|floatformat:2 }}</span>
+            </div>
+            <div class="grand-total">
+                <span>សរុបចុងក្រោយ</span>
+                <span>${{ order.total|floatformat:2 }}</span>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a href="javascript:window.print()" class="btn btn-print">🖨️ បោះពុម្ពវិក្កយបត្រ</a>
+            <a href="{% url 'create_order' %}" class="btn btn-new">＋ លក់ថ្មី</a>
+        </div>
+    </div>
+</body>
+</html>

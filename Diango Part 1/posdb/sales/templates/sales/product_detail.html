@@ -1,0 +1,253 @@
+<!-- sales/templates/sales/product_detail.html -->
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛒 POS — {{ product.name }}</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --font-family: 'Inter', -apple-system, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding-bottom: 50px;
+        }
+
+        /* --- Navigation --- */
+        .main-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+
+        .nav-wrapper { display: flex; justify-content: space-between; align-items: center; }
+        
+        .main-nav a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-left: 20px;
+            font-size: 0.95rem;
+        }
+
+        .main-nav a:hover { color: var(--primary); }
+
+        /* --- Product Layout --- */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .back-btn:hover { color: var(--text-main); }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 40px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Left Side: Image */
+        .product-gallery img {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            aspect-ratio: 1/1;
+            object-fit: cover;
+        }
+
+        .no-image {
+            width: 100%;
+            aspect-ratio: 1/1;
+            background: #f1f5f9;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            color: #94a3b8;
+            font-size: 3rem;
+        }
+
+        /* Right Side: Info */
+        .product-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .category-pill {
+            display: inline-block;
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .price-tag {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 25px;
+        }
+
+        .info-table { width: 100%; border-top: 1px solid var(--border); padding-top: 20px; }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .label { color: var(--text-muted); font-weight: 500; }
+        .value { color: var(--text-main); font-weight: 600; }
+
+        /* Status colors */
+        .status-active { color: var(--success); }
+        .status-inactive { color: var(--danger); }
+        .stock-low { color: var(--danger); background: #fef2f2; padding: 2px 8px; border-radius: 4px; }
+
+        /* Actions */
+        .action-bar {
+            margin-top: 30px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-edit { background: var(--primary); color: white; }
+        .btn-edit:hover { background: var(--primary-hover); }
+
+        .btn-secondary { background: white; color: var(--text-main); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: #f8fafc; }
+
+        @media (max-width: 768px) {
+            .detail-grid { grid-template-columns: 1fr; padding: 20px; }
+            .product-gallery img { max-width: 250px; margin: 0 auto 20px; display: block; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="container nav-wrapper">
+            <div style="font-weight: bold; font-size: 1.2rem;">🛒 ART STORE</div>
+            <nav class="main-nav">
+                <a href="/sales/products/">ផលិតផល</a>
+                <a href="/sales/orders/">ការបញ្ជាទិញ</a>
+                <a href="/admin/">Admin</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="page-header">
+            <a href="/sales/products/" class="back-btn">← ត្រលប់ទៅបញ្ជី</a>
+            <div class="action-bar" style="margin-top: 0;">
+                <a href="/admin/sales/product/{{ product.pk }}/change/" class="btn btn-secondary">កែប្រែក្នុង Admin</a>
+            </div>
+        </div>
+
+        <div class="detail-grid">
+            <!-- Product Image Section -->
+            <div class="product-gallery">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <div class="no-image">📦</div>
+                {% endif %}
+            </div>
+
+            <!-- Product Data Section -->
+            <div class="product-content">
+                <span class="category-pill">{{ product.get_category_display }}</span>
+                <h1 class="product-title">{{ product.name }}</h1>
+                
+                <div class="price-tag">${{ product.price }}</div>
+
+                <div class="info-table">
+                    <div class="info-row">
+                        <span class="label">បាកូដ (Barcode)</span>
+                        <span class="value">{{ product.barcode|default:"---" }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="label">ស្ថានភាពស្តុក</span>
+                        <span class="value">
+                            {% if product.stock <= 5 %}
+                                <span class="stock-low">⚠️ ជិតអស់ស្តុក: {{ product.stock }}</span>
+                            {% else %}
+                                <span>{{ product.stock }} ឯកតា</span>
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="label">ស្ថានភាពផលិតផល</span>
+                        <span class="value">
+                            {% if product.is_active %}
+                                <span class="status-active">● សកម្ម</span>
+                            {% else %}
+                                <span class="status-inactive">● អសកម្ម</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-edit" onclick="window.print()">បោះពុម្ពស្លាកតម្លៃ</button>
+                    <a href="/sales/orders/new/?product_id={{ product.id }}" class="btn btn-secondary">បន្ថែមទៅការលក់ថ្មី</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
