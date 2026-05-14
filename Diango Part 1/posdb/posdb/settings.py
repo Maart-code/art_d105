@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-5@d%fd@1g+v7e^)b3k!mai(&4h61(vq4qcc#*6c=gz=)9o#7db
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['artcoder12.pythonanywhere.com', 'localhost', '127.0.0.1']
 
 
 # Application definition
@@ -122,3 +122,11 @@ LOGIN_REDIRECT_URL  = '/sales/products/'   # after login → product catalogue
 LOGOUT_REDIRECT_URL = '/accounts/login/'   # after logout → back to login page
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://artcoder12.pythonanywhere.com',
+    'https://artcoder12.pythonanywhere.com',
+]
+
+SECURE_BROWSER_XXS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
